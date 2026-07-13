@@ -97,14 +97,14 @@ pub fn create_result_json_file(result: Data, output_filename: &str) -> Result<()
 /// Vector con información de los 3 juegos con más reseñas
 fn get_top_games(result: &Data) -> Vec<Value> {
     let mut sorted_games: Vec<_> = result.by_game.iter().collect();
-    sorted_games.sort_by(|a, b| b.1.0.cmp(&a.1.0));
+    sorted_games.sort_by_key(|b| std::cmp::Reverse(b.1.0));
 
     sorted_games
         .iter()
         .take(3)
         .map(|(game, (total_review_count, languages))| {
             let mut sorted_languages: Vec<_> = languages.iter().collect();
-            sorted_languages.sort_by(|a, b| b.1.0.cmp(&a.1.0));
+            sorted_languages.sort_by_key(|b| std::cmp::Reverse(b.1.0));
 
             let top_languages = sorted_languages
                 .iter()
@@ -139,14 +139,14 @@ fn get_top_games(result: &Data) -> Vec<Value> {
 /// Vector con información de los 3 idiomas con más reseñas
 fn get_top_languages(result: &Data) -> Vec<Value> {
     let mut sorted_languages: Vec<_> = result.by_language.iter().collect();
-    sorted_languages.sort_by(|a, b| b.1.0.cmp(&a.1.0));
+    sorted_languages.sort_by_key(|b| std::cmp::Reverse(b.1.0));
 
     sorted_languages
         .iter()
         .take(3)
         .map(|(language, (total_review_count, heap))| {
             let mut reviews: Vec<_> = heap.iter().collect();
-            reviews.sort_by(|a, b| b.votes.cmp(&a.votes));
+            reviews.sort_by_key(|b| std::cmp::Reverse(b.votes));
 
             let top_reviews: Vec<Value> = reviews
                 .iter()

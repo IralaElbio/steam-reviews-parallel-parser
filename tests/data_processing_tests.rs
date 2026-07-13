@@ -1,10 +1,10 @@
 #[cfg(test)]
 mod tests {
     use std::collections::HashMap;
-    use tp1concurrencia::chunk_processor::{
+    use steam_reviews_parallel_parser::chunk_processor::{
         act_game_data, act_language_data, merge_data_by_game, merge_data_by_language,
     };
-    use tp1concurrencia::types::Data;
+    use steam_reviews_parallel_parser::types::Data;
     fn create_empty_data() -> Data {
         Data {
             by_game: HashMap::new(),

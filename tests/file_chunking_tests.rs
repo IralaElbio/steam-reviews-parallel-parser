@@ -2,8 +2,8 @@
 mod tests {
     use std::fs::File;
     use std::io::{BufReader, Read, Seek, SeekFrom, Write};
+    use steam_reviews_parallel_parser::file_chunking::split_file_into_chunks;
     use tempfile::NamedTempFile;
-    use tp1concurrencia::file_chunking::split_file_into_chunks;
 
     #[test]
     fn test_split_file_into_chunks() -> Result<(), Box<dyn std::error::Error>> {
