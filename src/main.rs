@@ -3,6 +3,7 @@ mod file_chunking;
 mod output;
 mod types;
 
+use clap::Parser;
 use csv::ReaderBuilder;
 use rayon::ThreadPoolBuilder;
 use rayon::prelude::*;
@@ -18,21 +19,33 @@ use types::{ColumnIndexes, Data};
 
 /// Tamaño de cada chunk de archivo en bytes (30MB)
 const CHUNK_SIZE: u64 = 30 * 1024 * 1024;
+
+/// Parsea reviews de juegos en archivos CSV y genera estadísticas.
+#[derive(Parser, Debug)]
+#[command(name = "steam-reviews-parallel-parser")]
+#[command(author = "Elbio")]
+#[command(version = "0.1.0")]
+#[command(about = "Parsea reviews de juegos en archivos CSV y genera estadísticas.", long_about = None)]
+struct Cli {
+    /// Path al directorio que contiene los archivos CSV
+    #[arg(value_name = "INPUT_PATH")]
+    input_path: String,
+
+    /// Cantidad de hilos a usar en el pool de hilos de rayon
+    #[arg(value_name = "NUM_THREADS")]
+    num_threads: usize,
+
+    /// Nombre del archivo JSON de salida
+    #[arg(value_name = "OUTPUT_FILE")]
+    output_file: String,
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
-    let args: Vec<String> = env::args().collect();
+    let cli = Cli::parse();
 
-    if args.len() < 4 {
-        eprintln!("Uso: cargo run <input-path> <num-threads> <output-file-name>");
-        std::process::exit(1);
-    }
-
-    let file_path = &args[1];
-    let thread_pool_size = args[2].parse::<usize>().unwrap_or_else(|_| {
-        eprintln!("Error: The number of threads must be a valid integer");
-        std::process::exit(1);
-    });
-
-    let output_filename = &args[3];
+    let file_path = &cli.input_path;
+    let thread_pool_size = cli.num_threads;
+    let output_filename = &cli.output_file;
 
     let start_time = std::time::Instant::now();
 

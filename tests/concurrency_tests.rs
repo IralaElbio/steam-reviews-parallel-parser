@@ -4,10 +4,10 @@ mod tests {
     use rayon::ThreadPoolBuilder;
     use rayon::prelude::*;
     use std::time::Instant;
-    use tp1concurrencia::chunk_processor;
-    use tp1concurrencia::chunk_processor::{merge_data, process_record};
-    use tp1concurrencia::file_chunking::split_file_into_chunks;
-    use tp1concurrencia::types::{ColumnIndexes, Data};
+    use steam_reviews_parallel_parser::chunk_processor;
+    use steam_reviews_parallel_parser::chunk_processor::{merge_data, process_record};
+    use steam_reviews_parallel_parser::file_chunking::split_file_into_chunks;
+    use steam_reviews_parallel_parser::types::{ColumnIndexes, Data};
 
     fn create_test_csv_file() -> String {
         let file = tempfile::NamedTempFile::new().unwrap();
@@ -100,10 +100,8 @@ mod tests {
 
         let mut data = Data::default();
 
-        for result in reader.byte_records() {
-            if let Ok(record) = result {
-                process_record(&record, &mut data, &indices);
-            }
+        for record in reader.byte_records().flatten() {
+            process_record(&record, &mut data, &indices);
         }
 
         data
